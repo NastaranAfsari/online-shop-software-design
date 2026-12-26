@@ -62,7 +62,7 @@ public class Main {
         ProfileService profileService = new ProfileService(userRepository, session);
         ProductService productService = new ProductService(productRepository, categoryRepository);
         InventoryService inventoryService = new InventoryService(productRepository);
-        CartService cartService = new CartService(productService);
+        CartService cartService = new CartService(productService, userRepository);
         OrderService orderService = new OrderService(orderRepository, cartService, inventoryService);
         List<PaymentVerificationRule> paymentRules = List.of(new GatewayApprovalRule(), new PaidAmountRule(),
                 new TransactionReferenceRule(), new StockAvailabilityRule(productService));
