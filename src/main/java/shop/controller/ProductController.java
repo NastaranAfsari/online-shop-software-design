@@ -114,20 +114,20 @@ public class ProductController {
     }
 
     public void showDetails() {
-        String productId = io.readLine("Enter Product ID: ");
+        String productId = io.readId("Enter Product ID: ");
         Product product = productService.getProductById(productId);
         printer.printProductDetails(product, reviewService.getComments(productId));
     }
 
     public void rate() {
-        String productId = io.readLine("Enter Product ID: ");
+        String productId = io.readId("Enter Product ID: ");
         int score = io.readInt("Your rating (1 to 5): ");
         reviewService.rateProduct(session.getCurrentUser(), productId, score);
         io.println("Rating saved.");
     }
 
     public void comment() {
-        String productId = io.readLine("Enter Product ID: ");
+        String productId = io.readId("Enter Product ID: ");
         String text = io.readLine("Your comment: ");
         reviewService.commentOnProduct(session.getCurrentUser(), productId, text);
         io.println("Comment saved.");

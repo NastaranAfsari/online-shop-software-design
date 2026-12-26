@@ -22,21 +22,21 @@ public class CartController {
     }
 
     public void add() {
-        String productId = io.readLine("Enter Product ID: ");
+        String productId = io.readId("Enter Product ID: ");
         int quantity = io.readInt("Enter quantity: ");
         cartService.addToCart(session.getCurrentUser(), productId, quantity);
         io.println("Added to cart successfully.");
     }
 
     public void changeQuantity() {
-        String productId = io.readLine("Enter Product ID: ");
+        String productId = io.readId("Enter Product ID: ");
         int quantity = io.readInt("New quantity (minimum 1): ");
         cartService.updateQuantity(session.getCurrentUser(), productId, quantity);
         io.println("Quantity updated.");
     }
 
     public void remove() {
-        String productId = io.readLine("Enter Product ID: ");
+        String productId = io.readId("Enter Product ID: ");
         io.println("1. Decrease quantity by 1");
         io.println("2. Remove completely from cart");
         String choice = io.readLine("Choose an option: ");

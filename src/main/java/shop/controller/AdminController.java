@@ -81,7 +81,7 @@ public class AdminController {
     }
 
     public void editProduct() {
-        String productId = io.readLine("Enter Product ID to edit: ");
+        String productId = io.readId("Enter Product ID to edit: ");
         Product product = productService.getProductById(productId);
         io.println("Editing: " + product.getTitle() + " (leave empty to keep the current value)");
         String title = io.readLine("New title [" + product.getTitle() + "]: ");
@@ -94,7 +94,7 @@ public class AdminController {
     }
 
     public void toggleProduct() {
-        String productId = io.readLine("Enter Product ID to enable/disable: ");
+        String productId = io.readId("Enter Product ID to enable/disable: ");
         Product product = productService.toggleProductActive(admin(), productId);
         io.println("Product '" + product.getTitle() + "' is now " + (product.isActive() ? "ACTIVE" : "INACTIVE") + ".");
     }
@@ -108,7 +108,7 @@ public class AdminController {
     }
 
     public void changeStock() {
-        String productId = io.readLine("Enter Product ID: ");
+        String productId = io.readId("Enter Product ID: ");
         io.println("1. Increase stock");
         io.println("2. Decrease stock");
         io.println("3. Set exact stock");
@@ -158,12 +158,12 @@ public class AdminController {
     }
 
     public void viewOrderDetails() {
-        String orderId = io.readLine("Enter Order ID: ");
+        String orderId = io.readId("Enter Order ID: ");
         printer.printOrderDetails(orderService.getOrderDetails(admin(), orderId), true);
     }
 
     public void updateOrderStatus() {
-        String orderId = io.readLine("Order ID: ");
+        String orderId = io.readId("Order ID: ");
         Order order = orderService.getOrderDetails(admin(), orderId);
         List<OrderStatus> options = orderService.getAllowedStatusChanges(admin(), orderId);
         if (options.isEmpty()) {

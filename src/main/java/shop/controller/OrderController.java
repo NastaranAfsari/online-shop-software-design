@@ -68,7 +68,7 @@ public class OrderController {
     }
 
     public void payPending() {
-        String orderId = io.readLine("Enter Order ID to pay: ");
+        String orderId = io.readId("Enter Order ID to pay: ");
         processPayment(orderId);
     }
 
@@ -106,12 +106,12 @@ public class OrderController {
     }
 
     public void viewOrderDetails() {
-        String orderId = io.readLine("Enter Order ID: ");
+        String orderId = io.readId("Enter Order ID: ");
         printer.printOrderDetails(orderService.getOrderDetails(session.getCurrentUser(), orderId), false);
     }
 
     public void cancelPending() {
-        String orderId = io.readLine("Enter Order ID to cancel: ");
+        String orderId = io.readId("Enter Order ID to cancel: ");
         if (io.confirm("Cancel this order?")) {
             orderService.cancelOrder(session.getCurrentUser(), orderId);
             io.println("Order canceled.");

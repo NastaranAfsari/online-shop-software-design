@@ -4,9 +4,13 @@ import shop.model.Money;
 
 import java.math.BigDecimal;
 import java.util.Scanner;
+import java.util.regex.Pattern;
 
 /** All console input/output helpers. Controllers never touch Scanner/System.in directly. */
 public class ConsoleIO {
+    private static final Pattern ID_FORMAT =
+            Pattern.compile("[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}");
+
     private final Scanner scanner = new Scanner(System.in);
 
     public void println(String text) {
@@ -21,6 +25,18 @@ public class ConsoleIO {
     public String readLine(String prompt) {
         System.out.print(prompt);
         return scanner.nextLine().trim();
+    }
+
+    /**
+     * Reads the id of a product or an order and checks only its format.
+     * Whether something with this id exists is checked by the service.
+     */
+    public String readId(String prompt) {
+        String text = readLine(prompt);
+        if (!ID_FORMAT.matcher(text).matches()) {
+            throw new IllegalArgumentException("Please enter a valid ID, exactly as shown by the program.");
+        }
+        return text;
     }
 
     public int readInt(String prompt) {
