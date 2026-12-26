@@ -80,7 +80,7 @@ public class Main {
                 new ProfileMenu(io, printer, profileService, session),
                 new ProductMenu(io, printer, productService, reviewService, session),
                 new CartMenu(io, printer, cartService, session),
-                new OrderMenu(io, printer, session, cartService, orderService, paymentService, gateway),
+                new OrderMenu(io, printer, session, cartService, profileService, orderService, paymentService, gateway),
                 new AdminMenu(io, printer, session, productService, inventoryService, orderService));
         System.out.println("Demo accounts -> admin: admin@shop.com / admin123 | customer: ali@shop.com / 123456");
         app.start();
