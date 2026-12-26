@@ -27,7 +27,7 @@ public class PasswordRecoveryService {
 
     /**
      * Step 1: the identifier must belong to a registered user. A one-time code is generated.
-     * In a real system it would be e-mailed/SMSed; here it is returned so the CLI can display it.
+     * In a real system it would be e-mailed/SMSed; here it is returned so the controller can display it.
      */
     public String requestPasswordReset(String identifier) {
         if (Validators.isBlank(identifier)) {

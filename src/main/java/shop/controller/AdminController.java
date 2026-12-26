@@ -1,4 +1,4 @@
-package shop.cli;
+package shop.controller;
 
 import shop.model.Category;
 import shop.model.Order;
@@ -15,7 +15,7 @@ import java.math.BigDecimal;
 import java.util.List;
 
 /** Admin panel screens (stories 28, 29, 33-36). All permission checks are done again in the services. */
-public class AdminMenu {
+public class AdminController {
     private final ConsoleIO io;
     private final ConsolePrinter printer;
     private final UserSession session;
@@ -23,7 +23,7 @@ public class AdminMenu {
     private final InventoryService inventoryService;
     private final OrderService orderService;
 
-    public AdminMenu(ConsoleIO io, ConsolePrinter printer, UserSession session, ProductService productService,
+    public AdminController(ConsoleIO io, ConsolePrinter printer, UserSession session, ProductService productService,
                      InventoryService inventoryService, OrderService orderService) {
         this.io = io;
         this.printer = printer;
@@ -81,7 +81,7 @@ public class AdminMenu {
     }
 
     public void editProduct() {
-        String productId = io.readLine("Enter Product ID to edit: ");
+        String productId = io.readId("Enter Product ID to edit: ");
         Product product = productService.getProductById(productId);
         io.println("Editing: " + product.getTitle() + " (leave empty to keep the current value)");
         String title = io.readLine("New title [" + product.getTitle() + "]: ");
@@ -94,7 +94,7 @@ public class AdminMenu {
     }
 
     public void toggleProduct() {
-        String productId = io.readLine("Enter Product ID to enable/disable: ");
+        String productId = io.readId("Enter Product ID to enable/disable: ");
         Product product = productService.toggleProductActive(admin(), productId);
         io.println("Product '" + product.getTitle() + "' is now " + (product.isActive() ? "ACTIVE" : "INACTIVE") + ".");
     }
@@ -108,7 +108,7 @@ public class AdminMenu {
     }
 
     public void changeStock() {
-        String productId = io.readLine("Enter Product ID: ");
+        String productId = io.readId("Enter Product ID: ");
         io.println("1. Increase stock");
         io.println("2. Decrease stock");
         io.println("3. Set exact stock");
@@ -158,12 +158,12 @@ public class AdminMenu {
     }
 
     public void viewOrderDetails() {
-        String orderId = io.readLine("Enter Order ID: ");
+        String orderId = io.readId("Enter Order ID: ");
         printer.printOrderDetails(orderService.getOrderDetails(admin(), orderId), true);
     }
 
     public void updateOrderStatus() {
-        String orderId = io.readLine("Order ID: ");
+        String orderId = io.readId("Order ID: ");
         Order order = orderService.getOrderDetails(admin(), orderId);
         List<OrderStatus> options = orderService.getAllowedStatusChanges(admin(), orderId);
         if (options.isEmpty()) {

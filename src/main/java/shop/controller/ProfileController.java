@@ -1,4 +1,4 @@
-package shop.cli;
+package shop.controller;
 
 import shop.model.Address;
 import shop.model.User;
@@ -8,13 +8,13 @@ import shop.service.UserSession;
 import java.util.List;
 
 /** Profile viewing/editing and address management (stories 5-7). */
-public class ProfileMenu {
+public class ProfileController {
     private final ConsoleIO io;
     private final ConsolePrinter printer;
     private final ProfileService profileService;
     private final UserSession session;
 
-    public ProfileMenu(ConsoleIO io, ConsolePrinter printer, ProfileService profileService, UserSession session) {
+    public ProfileController(ConsoleIO io, ConsolePrinter printer, ProfileService profileService, UserSession session) {
         this.io = io;
         this.printer = printer;
         this.profileService = profileService;

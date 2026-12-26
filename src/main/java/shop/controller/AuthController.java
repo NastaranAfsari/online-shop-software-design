@@ -1,16 +1,16 @@
-package shop.cli;
+package shop.controller;
 
 import shop.model.User;
 import shop.service.AuthService;
 import shop.service.PasswordRecoveryService;
 
 /** Login, registration and password recovery screens. */
-public class AuthMenu {
+public class AuthController {
     private final ConsoleIO io;
     private final AuthService authService;
     private final PasswordRecoveryService recoveryService;
 
-    public AuthMenu(ConsoleIO io, AuthService authService, PasswordRecoveryService recoveryService) {
+    public AuthController(ConsoleIO io, AuthService authService, PasswordRecoveryService recoveryService) {
         this.io = io;
         this.authService = authService;
         this.recoveryService = recoveryService;

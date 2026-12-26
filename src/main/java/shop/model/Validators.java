@@ -4,7 +4,7 @@ import java.util.regex.Pattern;
 
 /**
  * Single source of truth for all shared validation rules (DRY).
- * Every layer (Model, Service, CLI) must use these rules instead of its own regular expressions.
+ * Every layer (Model, Service, Controller) must use these rules instead of its own regular expressions.
  */
 public final class Validators {
     public static final int MIN_PASSWORD_LENGTH = 6;

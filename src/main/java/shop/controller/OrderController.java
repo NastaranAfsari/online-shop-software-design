@@ -1,4 +1,4 @@
-package shop.cli;
+package shop.controller;
 
 import shop.model.Address;
 import shop.model.Cart;
@@ -16,7 +16,7 @@ import shop.service.UserSession;
 import java.util.List;
 
 /** Checkout, payment and order history screens (stories 20-27). */
-public class OrderMenu {
+public class OrderController {
     private final ConsoleIO io;
     private final ConsolePrinter printer;
     private final UserSession session;
@@ -26,7 +26,7 @@ public class OrderMenu {
     private final PaymentService paymentService;
     private final GatewaySimulationControl gatewaySimulation;
 
-    public OrderMenu(ConsoleIO io, ConsolePrinter printer, UserSession session, CartService cartService,
+    public OrderController(ConsoleIO io, ConsolePrinter printer, UserSession session, CartService cartService,
                      ProfileService profileService, OrderService orderService, PaymentService paymentService,
                      GatewaySimulationControl gatewaySimulation) {
         this.io = io;
@@ -68,7 +68,7 @@ public class OrderMenu {
     }
 
     public void payPending() {
-        String orderId = io.readLine("Enter Order ID to pay: ");
+        String orderId = io.readId("Enter Order ID to pay: ");
         processPayment(orderId);
     }
 
@@ -106,12 +106,12 @@ public class OrderMenu {
     }
 
     public void viewOrderDetails() {
-        String orderId = io.readLine("Enter Order ID: ");
+        String orderId = io.readId("Enter Order ID: ");
         printer.printOrderDetails(orderService.getOrderDetails(session.getCurrentUser(), orderId), false);
     }
 
     public void cancelPending() {
-        String orderId = io.readLine("Enter Order ID to cancel: ");
+        String orderId = io.readId("Enter Order ID to cancel: ");
         if (io.confirm("Cancel this order?")) {
             orderService.cancelOrder(session.getCurrentUser(), orderId);
             io.println("Order canceled.");
