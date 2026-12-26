@@ -50,4 +50,13 @@ public interface CategoryRepository {
      * @throws DataAccessException if the categories could not be read
      */
     List<Category> findAll();
+
+    /**
+     * Returns the active categories in the order they were created.
+     * Used by: browse by category, filter products.
+     *
+     * @return a new list; empty if the search completed and no category is active
+     * @throws DataAccessException if the search could not be completed
+     */
+    List<Category> findActive();
 }

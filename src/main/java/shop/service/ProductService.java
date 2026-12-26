@@ -11,7 +11,6 @@ import shop.repository.ProductRepository;
 
 import java.math.BigDecimal;
 import java.util.List;
-import java.util.stream.Collectors;
 
 /** Catalog use cases: categories, browsing, search, filter/sort (customers) and management (admin). */
 public class ProductService implements ProductLookup {
@@ -43,7 +42,7 @@ public class ProductService implements ProductLookup {
 
     /** Only active categories are shown to customers (story 13). */
     public List<Category> getActiveCategories() {
-        return categoryRepository.findAll().stream().filter(Category::isActive).collect(Collectors.toList());
+        return categoryRepository.findActive();
     }
 
     public List<Category> getAllCategories(User actor) {
@@ -59,7 +58,7 @@ public class ProductService implements ProductLookup {
     // ---------- customer queries ----------
 
     public List<Product> getActiveProducts() {
-        return productRepository.findAll().stream().filter(Product::isActive).collect(Collectors.toList());
+        return productRepository.findActive();
     }
 
     /** Internal lookup used by other services (returns active and inactive products). */
@@ -77,12 +76,7 @@ public class ProductService implements ProductLookup {
             throw new IllegalArgumentException(
                     "The search phrase cannot be longer than " + Validators.MAX_SEARCH_LENGTH + " characters.");
         }
-        String lower = keyword.trim().toLowerCase();
-        return getActiveProducts().stream()
-                .filter(p -> p.getTitle().toLowerCase().contains(lower)
-                        || p.getBrand().toLowerCase().contains(lower)
-                        || p.getDescription().toLowerCase().contains(lower))
-                .collect(Collectors.toList());
+        return productRepository.findActiveByKeyword(keyword);
     }
 
     public List<Product> getProductsByCategory(String categoryId) {
@@ -90,8 +84,7 @@ public class ProductService implements ProductLookup {
         if (!category.isActive()) {
             throw new IllegalArgumentException("The selected category is not active.");
         }
-        return productRepository.findByCategoryId(categoryId).stream()
-                .filter(Product::isActive).collect(Collectors.toList());
+        return productRepository.findActiveByCategoryId(categoryId);
     }
 
     /** Filter + sort among active products. A null sort option keeps the default order. */
@@ -100,11 +93,7 @@ public class ProductService implements ProductLookup {
         if (effective.getCategoryId() != null) {
             getCategoryById(effective.getCategoryId());
         }
-        List<Product> result = getActiveProducts().stream().filter(effective::matches).collect(Collectors.toList());
-        if (sortOption != null) {
-            result.sort(sortOption.getComparator());
-        }
-        return result;
+        return productRepository.findActiveByFilter(effective, sortOption);
     }
 
     // ---------- admin ----------

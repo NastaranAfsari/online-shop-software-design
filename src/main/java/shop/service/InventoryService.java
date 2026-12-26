@@ -7,7 +7,6 @@ import shop.model.StockMovement;
 import shop.model.User;
 import shop.repository.ProductRepository;
 
-import java.util.Comparator;
 import java.util.List;
 
 /**
@@ -24,9 +23,7 @@ public class InventoryService implements OrderStockHandler {
     /** Warehouse view (story 28): every product, lowest stock first, so shortages are seen at once. */
     public List<Product> viewInventory(User actor) {
         Authorization.requireAdmin(actor);
-        List<Product> inventory = productRepository.findAll();
-        inventory.sort(Comparator.comparingInt(Product::getStock).thenComparing(Product::getTitle));
-        return inventory;
+        return productRepository.findAllOrderedByStock();
     }
 
     public Product increaseStock(User actor, String productId, int amount, String reason) {

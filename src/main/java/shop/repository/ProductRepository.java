@@ -1,6 +1,8 @@
 package shop.repository;
 
 import shop.model.Product;
+import shop.model.ProductFilter;
+import shop.model.ProductSortOption;
 
 import java.util.List;
 import java.util.Optional;
@@ -42,12 +44,52 @@ public interface ProductRepository {
     List<Product> findAll();
 
     /**
-     * Returns the products of one category, active and inactive, in the order they were created.
+     * Returns all products, active and inactive, lowest stock first (equal stock: by title).
+     * Used by: view inventory (admin).
+     *
+     * @return a new list; empty if there are no products
+     * @throws DataAccessException if the products could not be read
+     */
+    List<Product> findAllOrderedByStock();
+
+    /**
+     * Returns the active products in the order they were created.
+     * Used by: browse products, search with an empty phrase.
+     *
+     * @return a new list; empty if the search completed and no product is active
+     * @throws DataAccessException if the search could not be completed
+     */
+    List<Product> findActive();
+
+    /**
+     * Returns the active products of one category in the order they were created.
      * Used by: browse by category.
      *
      * @param categoryId the id of the category
-     * @return a new list; empty if the search completed and the category has no products
+     * @return a new list; empty if the search completed and the category has no active products
      * @throws DataAccessException if the search could not be completed
      */
-    List<Product> findByCategoryId(String categoryId);
+    List<Product> findActiveByCategoryId(String categoryId);
+
+    /**
+     * Returns the active products whose title, brand or description contains the keyword.
+     * Upper and lower case are treated as equal.
+     * Used by: search products.
+     *
+     * @param keyword the text to search for (not null)
+     * @return a new list; empty if the search completed and nothing matches
+     * @throws DataAccessException if the search could not be completed
+     */
+    List<Product> findActiveByKeyword(String keyword);
+
+    /**
+     * Returns the active products that match the filter, in the requested order.
+     * Used by: filter and sort products.
+     *
+     * @param filter     the criteria (not null)
+     * @param sortOption the order of the result; null keeps the order of creation
+     * @return a new list; empty if the search completed and nothing matches
+     * @throws DataAccessException if the search could not be completed
+     */
+    List<Product> findActiveByFilter(ProductFilter filter, ProductSortOption sortOption);
 }
