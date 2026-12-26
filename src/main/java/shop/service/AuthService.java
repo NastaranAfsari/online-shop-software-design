@@ -28,8 +28,7 @@ public class AuthService {
 
     /** Bootstrap used once by Main: allowed only while the system has no admin yet. */
     public User registerFirstAdmin(String fullName, String email, String phone, String password) {
-        boolean adminExists = userRepository.findAll().stream().anyMatch(User::isAdmin);
-        if (adminExists) {
+        if (userRepository.existsByRole(Role.ADMIN)) {
             throw new SecurityException("An admin already exists. New admins must be created by an admin.");
         }
         return createUser(fullName, email, phone, password, Role.ADMIN);

@@ -1,4 +1,4 @@
-package shop.cli;
+package shop.controller;
 
 import shop.model.Category;
 import shop.model.Order;
@@ -12,11 +12,10 @@ import shop.service.ProductService;
 import shop.service.UserSession;
 
 import java.math.BigDecimal;
-import java.util.ArrayList;
 import java.util.List;
 
 /** Admin panel screens (stories 28, 29, 33-36). All permission checks are done again in the services. */
-public class AdminMenu {
+public class AdminController {
     private final ConsoleIO io;
     private final ConsolePrinter printer;
     private final UserSession session;
@@ -24,7 +23,7 @@ public class AdminMenu {
     private final InventoryService inventoryService;
     private final OrderService orderService;
 
-    public AdminMenu(ConsoleIO io, ConsolePrinter printer, UserSession session, ProductService productService,
+    public AdminController(ConsoleIO io, ConsolePrinter printer, UserSession session, ProductService productService,
                      InventoryService inventoryService, OrderService orderService) {
         this.io = io;
         this.printer = printer;
@@ -53,8 +52,7 @@ public class AdminMenu {
         }
         int index = io.chooseIndex("Select a category to enable/disable", categories.size());
         if (index >= 0) {
-            Category c = categories.get(index);
-            productService.setCategoryActive(admin(), c.getId(), !c.isActive());
+            Category c = productService.toggleCategoryActive(admin(), categories.get(index).getId());
             io.println("Category '" + c.getName() + "' is now " + (c.isActive() ? "ACTIVE" : "INACTIVE") + ".");
         }
     }
@@ -77,12 +75,13 @@ public class AdminMenu {
         String brand = io.readLine("Brand: ");
         BigDecimal price = io.readMoney("Price: ", "The price");
         int stock = io.readInt("Stock: ");
-        Product product = productService.createProduct(admin(), title, description, price, stock, brand, categories.get(index));
+        Product product = productService.createProduct(admin(), title, description, price, stock, brand,
+                categories.get(index).getId());
         io.println("Product added successfully with ID: " + product.getId());
     }
 
     public void editProduct() {
-        String productId = io.readLine("Enter Product ID to edit: ");
+        String productId = io.readId("Enter Product ID to edit: ");
         Product product = productService.getProductById(productId);
         io.println("Editing: " + product.getTitle() + " (leave empty to keep the current value)");
         String title = io.readLine("New title [" + product.getTitle() + "]: ");
@@ -90,20 +89,13 @@ public class AdminMenu {
         BigDecimal price = io.readOptionalMoney("New price [" + product.getPrice() + "]: ", "The price");
         Integer stock = io.readOptionalInt("New stock [" + product.getStock() + "]: ");
         String brand = io.readLine("New brand [" + product.getBrand() + "]: ");
-        productService.updateProduct(admin(), productId,
-                title.isEmpty() ? product.getTitle() : title,
-                description.isEmpty() ? product.getDescription() : description,
-                price == null ? product.getPrice() : price,
-                stock == null ? product.getStock() : stock,
-                brand.isEmpty() ? product.getBrand() : brand,
-                null);
+        productService.updateProduct(admin(), productId, title, description, price, stock, brand);
         io.println("Product updated successfully!");
     }
 
     public void toggleProduct() {
-        String productId = io.readLine("Enter Product ID to enable/disable: ");
-        Product product = productService.getProductById(productId);
-        productService.setProductActive(admin(), productId, !product.isActive());
+        String productId = io.readId("Enter Product ID to enable/disable: ");
+        Product product = productService.toggleProductActive(admin(), productId);
         io.println("Product '" + product.getTitle() + "' is now " + (product.isActive() ? "ACTIVE" : "INACTIVE") + ".");
     }
 
@@ -116,7 +108,7 @@ public class AdminMenu {
     }
 
     public void changeStock() {
-        String productId = io.readLine("Enter Product ID: ");
+        String productId = io.readId("Enter Product ID: ");
         io.println("1. Increase stock");
         io.println("2. Decrease stock");
         io.println("3. Set exact stock");
@@ -166,15 +158,14 @@ public class AdminMenu {
     }
 
     public void viewOrderDetails() {
-        String orderId = io.readLine("Enter Order ID: ");
+        String orderId = io.readId("Enter Order ID: ");
         printer.printOrderDetails(orderService.getOrderDetails(admin(), orderId), true);
     }
 
     public void updateOrderStatus() {
-        String orderId = io.readLine("Order ID: ");
+        String orderId = io.readId("Order ID: ");
         Order order = orderService.getOrderDetails(admin(), orderId);
-        List<OrderStatus> options = new ArrayList<>(order.getStatus().getAllowedNextStatuses());
-        options.remove(OrderStatus.PAID);
+        List<OrderStatus> options = orderService.getAllowedStatusChanges(admin(), orderId);
         if (options.isEmpty()) {
             io.println("Order status is " + order.getStatus() + "; no further changes are possible.");
             return;
@@ -185,8 +176,8 @@ public class AdminMenu {
         }
         int index = io.chooseIndex("Select the new status", options.size());
         if (index >= 0) {
-            orderService.updateOrderStatus(admin(), orderId, options.get(index));
-            io.println("Order status updated to " + order.getStatus() + ".");
+            Order updated = orderService.updateOrderStatus(admin(), orderId, options.get(index));
+            io.println("Order status updated to " + updated.getStatus() + ".");
         }
     }
 }
