@@ -14,9 +14,11 @@ import shop.model.User;
 import shop.repository.CategoryRepository;
 import shop.repository.InMemoryCategoryRepository;
 import shop.repository.InMemoryOrderRepository;
+import shop.repository.InMemoryPasswordResetTokenRepository;
 import shop.repository.InMemoryProductRepository;
 import shop.repository.InMemoryUserRepository;
 import shop.repository.OrderRepository;
+import shop.repository.PasswordResetTokenRepository;
 import shop.repository.ProductRepository;
 import shop.repository.UserRepository;
 import shop.service.AuthService;
@@ -49,13 +51,14 @@ public class Main {
         ProductRepository productRepository = new InMemoryProductRepository();
         CategoryRepository categoryRepository = new InMemoryCategoryRepository();
         OrderRepository orderRepository = new InMemoryOrderRepository();
+        PasswordResetTokenRepository tokenRepository = new InMemoryPasswordResetTokenRepository();
 
         // Services
         SimulatedPaymentGateway gateway = new SimulatedPaymentGateway();
         UserSession session = new UserSession();
         PasswordHasher passwordHasher = new Pbkdf2PasswordHasher();
         AuthService authService = new AuthService(userRepository, passwordHasher, session);
-        PasswordRecoveryService recoveryService = new PasswordRecoveryService(userRepository, passwordHasher);
+        PasswordRecoveryService recoveryService = new PasswordRecoveryService(userRepository, tokenRepository, passwordHasher);
         ProfileService profileService = new ProfileService(userRepository, session);
         ProductService productService = new ProductService(productRepository, categoryRepository);
         InventoryService inventoryService = new InventoryService(productRepository);
