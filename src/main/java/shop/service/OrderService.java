@@ -109,8 +109,7 @@ public class OrderService implements PurchaseHistory {
     /** True if the user has a paid (PAID/SHIPPED/DELIVERED) order containing the product (stories 30, 31). */
     @Override
     public boolean hasUserPurchased(String userId, String productId) {
-        return orderRepository.findByUserId(userId).stream()
-                .anyMatch(o -> o.getStatus().isPaidState() && o.containsProduct(productId));
+        return orderRepository.existsByUserAndProduct(userId, productId, OrderStatus.getPaidStates());
     }
 
     private Order cancelAndRestock(Order order, User actor) {
