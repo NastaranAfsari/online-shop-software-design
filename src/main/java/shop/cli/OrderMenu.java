@@ -1,6 +1,7 @@
 package shop.cli;
 
 import shop.model.Address;
+import shop.model.Cart;
 import shop.model.Order;
 import shop.model.Payment;
 import shop.model.PaymentMethod;
@@ -9,6 +10,7 @@ import shop.service.CartService;
 import shop.service.GatewaySimulationControl;
 import shop.service.OrderService;
 import shop.service.PaymentService;
+import shop.service.ProfileService;
 import shop.service.UserSession;
 
 import java.util.List;
@@ -19,16 +21,19 @@ public class OrderMenu {
     private final ConsolePrinter printer;
     private final UserSession session;
     private final CartService cartService;
+    private final ProfileService profileService;
     private final OrderService orderService;
     private final PaymentService paymentService;
     private final GatewaySimulationControl gatewaySimulation;
 
     public OrderMenu(ConsoleIO io, ConsolePrinter printer, UserSession session, CartService cartService,
-                     OrderService orderService, PaymentService paymentService, GatewaySimulationControl gatewaySimulation) {
+                     ProfileService profileService, OrderService orderService, PaymentService paymentService,
+                     GatewaySimulationControl gatewaySimulation) {
         this.io = io;
         this.printer = printer;
         this.session = session;
         this.cartService = cartService;
+        this.profileService = profileService;
         this.orderService = orderService;
         this.paymentService = paymentService;
         this.gatewaySimulation = gatewaySimulation;
@@ -36,11 +41,12 @@ public class OrderMenu {
 
     public void checkout() {
         User user = session.getCurrentUser();
-        printer.printCart(cartService.getCart(user));
-        if (user.getCart().isEmpty()) {
+        Cart cart = cartService.getCart(user);
+        printer.printCart(cart);
+        if (cart.isEmpty()) {
             return;
         }
-        List<Address> addresses = user.getAddresses();
+        List<Address> addresses = profileService.getAddresses();
         if (addresses.isEmpty()) {
             io.println("You have no registered addresses. Please add an address first (Profile menu).");
             return;
@@ -68,12 +74,7 @@ public class OrderMenu {
 
     private void processPayment(String orderId) {
         User user = session.getCurrentUser();
-        Order order = orderService.getOrderDetails(user, orderId);
-        if (!order.isPayable()) {
-            throw new IllegalStateException(order.getStatus().isPaidState()
-                    ? "This order has already been paid."
-                    : "Only pending orders can be paid (current status: " + order.getStatus() + ").");
-        }
+        Order order = paymentService.getPayableOrder(user, orderId);
         while (true) {
             io.printf("%n--- Payment Gateway --- Amount: $%.2f%n", order.getTotalAmount());
             io.println("1. Credit card");
@@ -82,6 +83,7 @@ public class OrderMenu {
                     ? PaymentMethod.CREDIT_CARD : PaymentMethod.ONLINE_GATEWAY;
             gatewaySimulation.setApproveNext(io.confirm("Simulate gateway success?"));
             Payment payment = paymentService.pay(user, orderId, method);
+            order = orderService.getOrderDetails(user, orderId);
             if (payment.isSuccessful()) {
                 io.println("Payment successful! Order status is now " + order.getStatus() + ".");
                 return;

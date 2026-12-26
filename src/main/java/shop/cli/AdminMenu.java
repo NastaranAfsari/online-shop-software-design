@@ -12,7 +12,6 @@ import shop.service.ProductService;
 import shop.service.UserSession;
 
 import java.math.BigDecimal;
-import java.util.ArrayList;
 import java.util.List;
 
 /** Admin panel screens (stories 28, 29, 33-36). All permission checks are done again in the services. */
@@ -166,8 +165,7 @@ public class AdminMenu {
     public void updateOrderStatus() {
         String orderId = io.readLine("Order ID: ");
         Order order = orderService.getOrderDetails(admin(), orderId);
-        List<OrderStatus> options = new ArrayList<>(order.getStatus().getAllowedNextStatuses());
-        options.remove(OrderStatus.PAID);
+        List<OrderStatus> options = orderService.getAllowedStatusChanges(admin(), orderId);
         if (options.isEmpty()) {
             io.println("Order status is " + order.getStatus() + "; no further changes are possible.");
             return;
@@ -178,8 +176,8 @@ public class AdminMenu {
         }
         int index = io.chooseIndex("Select the new status", options.size());
         if (index >= 0) {
-            orderService.updateOrderStatus(admin(), orderId, options.get(index));
-            io.println("Order status updated to " + order.getStatus() + ".");
+            Order updated = orderService.updateOrderStatus(admin(), orderId, options.get(index));
+            io.println("Order status updated to " + updated.getStatus() + ".");
         }
     }
 }

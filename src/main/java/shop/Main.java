@@ -66,7 +66,8 @@ public class Main {
         OrderService orderService = new OrderService(orderRepository, cartService, inventoryService);
         List<PaymentVerificationRule> paymentRules = List.of(new GatewayApprovalRule(), new PaidAmountRule(),
                 new TransactionReferenceRule(), new StockAvailabilityRule(productService));
-        PaymentService paymentService = new PaymentService(orderRepository, gateway, paymentRules, inventoryService);
+        PaymentService paymentService = new PaymentService(orderRepository, orderService, gateway,
+                paymentRules, inventoryService);
         ReviewService reviewService = new ReviewService(productService, orderService, productRepository);
 
         seedData(authService, productService);
@@ -79,7 +80,7 @@ public class Main {
                 new ProfileMenu(io, printer, profileService, session),
                 new ProductMenu(io, printer, productService, reviewService, session),
                 new CartMenu(io, printer, cartService, session),
-                new OrderMenu(io, printer, session, cartService, orderService, paymentService, gateway),
+                new OrderMenu(io, printer, session, cartService, profileService, orderService, paymentService, gateway),
                 new AdminMenu(io, printer, session, productService, inventoryService, orderService));
         System.out.println("Demo accounts -> admin: admin@shop.com / admin123 | customer: ali@shop.com / 123456");
         app.start();

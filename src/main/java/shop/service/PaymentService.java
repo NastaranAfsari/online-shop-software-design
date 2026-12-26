@@ -15,16 +15,30 @@ import java.util.Optional;
  */
 public class PaymentService {
     private final OrderRepository orderRepository;
+    private final OrderLookup orderLookup;
     private final PaymentGateway gateway;
     private final List<PaymentVerificationRule> verificationRules;
     private final OrderStockHandler stockHandler;
 
-    public PaymentService(OrderRepository orderRepository, PaymentGateway gateway,
+    public PaymentService(OrderRepository orderRepository, OrderLookup orderLookup, PaymentGateway gateway,
                           List<PaymentVerificationRule> verificationRules, OrderStockHandler stockHandler) {
         this.orderRepository = orderRepository;
+        this.orderLookup = orderLookup;
         this.gateway = gateway;
         this.verificationRules = List.copyOf(verificationRules);
         this.stockHandler = stockHandler;
+    }
+
+    /** Returns the acting customer's own order if it can be paid now; otherwise explains why it cannot. */
+    public Order getPayableOrder(User user, String orderId) {
+        Authorization.requireCustomer(user);
+        Order order = orderLookup.getOrderDetails(user, orderId);
+        if (!order.isPayable()) {
+            throw new IllegalStateException(order.getStatus().isPaidState()
+                    ? "This order has already been paid."
+                    : "Only pending orders can be paid (current status: " + order.getStatus() + ").");
+        }
+        return order;
     }
 
     /**
@@ -32,17 +46,7 @@ public class PaymentService {
      * A failed payment keeps the order PENDING so the customer can try again.
      */
     public Payment pay(User user, String orderId, PaymentMethod method) {
-        Authorization.requireCustomer(user);
-        Order order = orderRepository.findById(orderId)
-                .orElseThrow(() -> new IllegalArgumentException("No order with this ID was found."));
-        if (!order.getUserId().equals(user.getId())) {
-            throw new SecurityException("This order does not belong to you.");
-        }
-        if (!order.isPayable()) {
-            throw new IllegalStateException(order.getSuccessfulPayment().isPresent()
-                    ? "This order has already been paid."
-                    : "Only pending orders can be paid (current status: " + order.getStatus() + ").");
-        }
+        Order order = getPayableOrder(user, orderId);
         if (method == null) {
             throw new IllegalArgumentException("Payment method is required.");
         }
@@ -62,16 +66,6 @@ public class PaymentService {
         }
         orderRepository.save(order);
         return payment;
-    }
-
-    public List<Payment> getPayments(User actor, String orderId) {
-        Authorization.requireLoggedIn(actor);
-        Order order = orderRepository.findById(orderId)
-                .orElseThrow(() -> new IllegalArgumentException("No order with this ID was found."));
-        if (!actor.isAdmin() && !order.getUserId().equals(actor.getId())) {
-            throw new SecurityException("This order does not belong to you.");
-        }
-        return order.getPayments();
     }
 
     /** Runs the rules in order and returns the first rejection reason, or null if all pass. */
