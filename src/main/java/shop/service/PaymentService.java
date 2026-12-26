@@ -29,18 +29,24 @@ public class PaymentService {
         this.stockHandler = stockHandler;
     }
 
+    /** Returns the acting customer's own order if it can be paid now; otherwise explains why it cannot. */
+    public Order getPayableOrder(User user, String orderId) {
+        Authorization.requireCustomer(user);
+        Order order = orderLookup.getOrderDetails(user, orderId);
+        if (!order.isPayable()) {
+            throw new IllegalStateException(order.getStatus().isPaidState()
+                    ? "This order has already been paid."
+                    : "Only pending orders can be paid (current status: " + order.getStatus() + ").");
+        }
+        return order;
+    }
+
     /**
      * Pays a PENDING order of the acting customer. Returns the finalized Payment (SUCCESS or FAILED).
      * A failed payment keeps the order PENDING so the customer can try again.
      */
     public Payment pay(User user, String orderId, PaymentMethod method) {
-        Authorization.requireCustomer(user);
-        Order order = orderLookup.getOrderDetails(user, orderId);
-        if (!order.isPayable()) {
-            throw new IllegalStateException(order.getSuccessfulPayment().isPresent()
-                    ? "This order has already been paid."
-                    : "Only pending orders can be paid (current status: " + order.getStatus() + ").");
-        }
+        Order order = getPayableOrder(user, orderId);
         if (method == null) {
             throw new IllegalArgumentException("Payment method is required.");
         }

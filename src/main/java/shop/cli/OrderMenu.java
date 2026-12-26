@@ -68,12 +68,7 @@ public class OrderMenu {
 
     private void processPayment(String orderId) {
         User user = session.getCurrentUser();
-        Order order = orderService.getOrderDetails(user, orderId);
-        if (!order.isPayable()) {
-            throw new IllegalStateException(order.getStatus().isPaidState()
-                    ? "This order has already been paid."
-                    : "Only pending orders can be paid (current status: " + order.getStatus() + ").");
-        }
+        Order order = paymentService.getPayableOrder(user, orderId);
         while (true) {
             io.printf("%n--- Payment Gateway --- Amount: $%.2f%n", order.getTotalAmount());
             io.println("1. Credit card");
