@@ -1,4 +1,4 @@
-package shop.cli;
+package shop.controller;
 
 import shop.model.Address;
 import shop.model.Cart;
@@ -16,7 +16,7 @@ import shop.service.UserSession;
 import java.util.List;
 
 /** Checkout, payment and order history screens (stories 20-27). */
-public class OrderMenu {
+public class OrderController {
     private final ConsoleIO io;
     private final ConsolePrinter printer;
     private final UserSession session;
@@ -26,7 +26,7 @@ public class OrderMenu {
     private final PaymentService paymentService;
     private final GatewaySimulationControl gatewaySimulation;
 
-    public OrderMenu(ConsoleIO io, ConsolePrinter printer, UserSession session, CartService cartService,
+    public OrderController(ConsoleIO io, ConsolePrinter printer, UserSession session, CartService cartService,
                      ProfileService profileService, OrderService orderService, PaymentService paymentService,
                      GatewaySimulationControl gatewaySimulation) {
         this.io = io;

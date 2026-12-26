@@ -1,11 +1,11 @@
-package shop.cli;
+package shop.controller;
 
 import shop.model.Money;
 
 import java.math.BigDecimal;
 import java.util.Scanner;
 
-/** All console input/output helpers. Menus never touch Scanner/System.in directly. */
+/** All console input/output helpers. Controllers never touch Scanner/System.in directly. */
 public class ConsoleIO {
     private final Scanner scanner = new Scanner(System.in);
 

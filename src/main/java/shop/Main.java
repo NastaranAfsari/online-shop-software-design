@@ -1,14 +1,14 @@
 package shop;
 
-import shop.cli.AdminMenu;
-import shop.cli.AuthMenu;
-import shop.cli.CartMenu;
-import shop.cli.ConsoleApp;
-import shop.cli.ConsoleIO;
-import shop.cli.ConsolePrinter;
-import shop.cli.OrderMenu;
-import shop.cli.ProductMenu;
-import shop.cli.ProfileMenu;
+import shop.controller.AdminController;
+import shop.controller.AuthController;
+import shop.controller.CartController;
+import shop.controller.ConsoleApp;
+import shop.controller.ConsoleIO;
+import shop.controller.ConsolePrinter;
+import shop.controller.OrderController;
+import shop.controller.ProductController;
+import shop.controller.ProfileController;
 import shop.model.User;
 import shop.repository.CategoryRepository;
 import shop.repository.InMemoryCategoryRepository;
@@ -42,7 +42,7 @@ import shop.service.UserSession;
 import java.math.BigDecimal;
 import java.util.List;
 
-/** Composition root: creates every object, wires the dependencies and starts the CLI. */
+/** Composition root: creates every object, wires the dependencies and starts the console application. */
 public class Main {
     public static void main(String[] args) {
         // Storage (in-memory)
@@ -76,12 +76,13 @@ public class Main {
         ConsoleIO io = new ConsoleIO();
         ConsolePrinter printer = new ConsolePrinter(io);
         ConsoleApp app = new ConsoleApp(io, session,
-                new AuthMenu(io, authService, recoveryService),
-                new ProfileMenu(io, printer, profileService, session),
-                new ProductMenu(io, printer, productService, reviewService, session),
-                new CartMenu(io, printer, cartService, session),
-                new OrderMenu(io, printer, session, cartService, profileService, orderService, paymentService, gateway),
-                new AdminMenu(io, printer, session, productService, inventoryService, orderService));
+                new AuthController(io, authService, recoveryService),
+                new ProfileController(io, printer, profileService, session),
+                new ProductController(io, printer, productService, reviewService, session),
+                new CartController(io, printer, cartService, session),
+                new OrderController(io, printer, session, cartService, profileService, orderService,
+                        paymentService, gateway),
+                new AdminController(io, printer, session, productService, inventoryService, orderService));
         System.out.println("Demo accounts -> admin: admin@shop.com / admin123 | customer: ali@shop.com / 123456");
         app.start();
     }

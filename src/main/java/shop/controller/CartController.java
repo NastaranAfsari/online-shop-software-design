@@ -1,16 +1,16 @@
-package shop.cli;
+package shop.controller;
 
 import shop.service.CartService;
 import shop.service.UserSession;
 
 /** Cart screens (stories 15-19). */
-public class CartMenu {
+public class CartController {
     private final ConsoleIO io;
     private final ConsolePrinter printer;
     private final CartService cartService;
     private final UserSession session;
 
-    public CartMenu(ConsoleIO io, ConsolePrinter printer, CartService cartService, UserSession session) {
+    public CartController(ConsoleIO io, ConsolePrinter printer, CartService cartService, UserSession session) {
         this.io = io;
         this.printer = printer;
         this.cartService = cartService;

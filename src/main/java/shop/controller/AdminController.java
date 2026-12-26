@@ -1,4 +1,4 @@
-package shop.cli;
+package shop.controller;
 
 import shop.model.Category;
 import shop.model.Order;
@@ -15,7 +15,7 @@ import java.math.BigDecimal;
 import java.util.List;
 
 /** Admin panel screens (stories 28, 29, 33-36). All permission checks are done again in the services. */
-public class AdminMenu {
+public class AdminController {
     private final ConsoleIO io;
     private final ConsolePrinter printer;
     private final UserSession session;
@@ -23,7 +23,7 @@ public class AdminMenu {
     private final InventoryService inventoryService;
     private final OrderService orderService;
 
-    public AdminMenu(ConsoleIO io, ConsolePrinter printer, UserSession session, ProductService productService,
+    public AdminController(ConsoleIO io, ConsolePrinter printer, UserSession session, ProductService productService,
                      InventoryService inventoryService, OrderService orderService) {
         this.io = io;
         this.printer = printer;

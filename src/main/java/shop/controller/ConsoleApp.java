@@ -1,4 +1,4 @@
-package shop.cli;
+package shop.controller;
 
 import shop.model.User;
 import shop.service.UserSession;
@@ -9,24 +9,24 @@ import java.util.NoSuchElementException;
 public class ConsoleApp {
     private final ConsoleIO io;
     private final UserSession session;
-    private final AuthMenu authMenu;
-    private final ProfileMenu profileMenu;
-    private final ProductMenu productMenu;
-    private final CartMenu cartMenu;
-    private final OrderMenu orderMenu;
-    private final AdminMenu adminMenu;
+    private final AuthController authController;
+    private final ProfileController profileController;
+    private final ProductController productController;
+    private final CartController cartController;
+    private final OrderController orderController;
+    private final AdminController adminController;
     private boolean running = true;
 
-    public ConsoleApp(ConsoleIO io, UserSession session, AuthMenu authMenu, ProfileMenu profileMenu,
-                      ProductMenu productMenu, CartMenu cartMenu, OrderMenu orderMenu, AdminMenu adminMenu) {
+    public ConsoleApp(ConsoleIO io, UserSession session, AuthController authController, ProfileController profileController,
+                      ProductController productController, CartController cartController, OrderController orderController, AdminController adminController) {
         this.io = io;
         this.session = session;
-        this.authMenu = authMenu;
-        this.profileMenu = profileMenu;
-        this.productMenu = productMenu;
-        this.cartMenu = cartMenu;
-        this.orderMenu = orderMenu;
-        this.adminMenu = adminMenu;
+        this.authController = authController;
+        this.profileController = profileController;
+        this.productController = productController;
+        this.cartController = cartController;
+        this.orderController = orderController;
+        this.adminController = adminController;
     }
 
     public void start() {
@@ -58,13 +58,13 @@ public class ConsoleApp {
         String choice = io.readLine("Select an option: ");
         io.runSafely(() -> {
             switch (choice) {
-                case "1": authMenu.login(); break;
-                case "2": authMenu.register(); break;
-                case "3": productMenu.browse(); break;
-                case "4": productMenu.search(); break;
-                case "5": productMenu.filterAndSort(); break;
-                case "6": productMenu.showDetails(); break;
-                case "7": authMenu.forgotPassword(); break;
+                case "1": authController.login(); break;
+                case "2": authController.register(); break;
+                case "3": productController.browse(); break;
+                case "4": productController.search(); break;
+                case "5": productController.filterAndSort(); break;
+                case "6": productController.showDetails(); break;
+                case "7": authController.forgotPassword(); break;
                 case "0":
                     io.println("Goodbye!");
                     running = false;
@@ -99,25 +99,25 @@ public class ConsoleApp {
         String choice = io.readLine("Select an option: ");
         io.runSafely(() -> {
             switch (choice) {
-                case "1": productMenu.browse(); break;
-                case "2": productMenu.search(); break;
-                case "3": productMenu.filterAndSort(); break;
-                case "4": productMenu.showDetails(); break;
-                case "5": cartMenu.view(); break;
-                case "6": cartMenu.add(); break;
-                case "7": cartMenu.changeQuantity(); break;
-                case "8": cartMenu.remove(); break;
-                case "9": cartMenu.clear(); break;
-                case "10": orderMenu.checkout(); break;
-                case "11": orderMenu.payPending(); break;
-                case "12": orderMenu.viewOrders(); break;
-                case "13": orderMenu.viewOrderDetails(); break;
-                case "14": orderMenu.cancelPending(); break;
-                case "15": productMenu.rate(); break;
-                case "16": productMenu.comment(); break;
-                case "17": profileMenu.viewProfile(); break;
-                case "18": profileMenu.manage(); break;
-                case "19": authMenu.logout(); break;
+                case "1": productController.browse(); break;
+                case "2": productController.search(); break;
+                case "3": productController.filterAndSort(); break;
+                case "4": productController.showDetails(); break;
+                case "5": cartController.view(); break;
+                case "6": cartController.add(); break;
+                case "7": cartController.changeQuantity(); break;
+                case "8": cartController.remove(); break;
+                case "9": cartController.clear(); break;
+                case "10": orderController.checkout(); break;
+                case "11": orderController.payPending(); break;
+                case "12": orderController.viewOrders(); break;
+                case "13": orderController.viewOrderDetails(); break;
+                case "14": orderController.cancelPending(); break;
+                case "15": productController.rate(); break;
+                case "16": productController.comment(); break;
+                case "17": profileController.viewProfile(); break;
+                case "18": profileController.manage(); break;
+                case "19": authController.logout(); break;
                 default: io.println("Invalid option.");
             }
         });
@@ -141,18 +141,18 @@ public class ConsoleApp {
         String choice = io.readLine("Select an option: ");
         io.runSafely(() -> {
             switch (choice) {
-                case "1": adminMenu.addCategory(); break;
-                case "2": adminMenu.toggleCategory(); break;
-                case "3": adminMenu.addProduct(); break;
-                case "4": adminMenu.editProduct(); break;
-                case "5": adminMenu.toggleProduct(); break;
-                case "6": adminMenu.viewAllProducts(); break;
-                case "7": adminMenu.viewInventory(); break;
-                case "8": adminMenu.changeStock(); break;
-                case "9": adminMenu.viewOrders(); break;
-                case "10": adminMenu.viewOrderDetails(); break;
-                case "11": adminMenu.updateOrderStatus(); break;
-                case "12": authMenu.logout(); break;
+                case "1": adminController.addCategory(); break;
+                case "2": adminController.toggleCategory(); break;
+                case "3": adminController.addProduct(); break;
+                case "4": adminController.editProduct(); break;
+                case "5": adminController.toggleProduct(); break;
+                case "6": adminController.viewAllProducts(); break;
+                case "7": adminController.viewInventory(); break;
+                case "8": adminController.changeStock(); break;
+                case "9": adminController.viewOrders(); break;
+                case "10": adminController.viewOrderDetails(); break;
+                case "11": adminController.updateOrderStatus(); break;
+                case "12": authController.logout(); break;
                 default: io.println("Invalid option.");
             }
         });
