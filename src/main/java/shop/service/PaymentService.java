@@ -15,13 +15,15 @@ import java.util.Optional;
  */
 public class PaymentService {
     private final OrderRepository orderRepository;
+    private final OrderLookup orderLookup;
     private final PaymentGateway gateway;
     private final List<PaymentVerificationRule> verificationRules;
     private final OrderStockHandler stockHandler;
 
-    public PaymentService(OrderRepository orderRepository, PaymentGateway gateway,
+    public PaymentService(OrderRepository orderRepository, OrderLookup orderLookup, PaymentGateway gateway,
                           List<PaymentVerificationRule> verificationRules, OrderStockHandler stockHandler) {
         this.orderRepository = orderRepository;
+        this.orderLookup = orderLookup;
         this.gateway = gateway;
         this.verificationRules = List.copyOf(verificationRules);
         this.stockHandler = stockHandler;
@@ -33,11 +35,7 @@ public class PaymentService {
      */
     public Payment pay(User user, String orderId, PaymentMethod method) {
         Authorization.requireCustomer(user);
-        Order order = orderRepository.findById(orderId)
-                .orElseThrow(() -> new IllegalArgumentException("No order with this ID was found."));
-        if (!order.getUserId().equals(user.getId())) {
-            throw new SecurityException("This order does not belong to you.");
-        }
+        Order order = orderLookup.getOrderDetails(user, orderId);
         if (!order.isPayable()) {
             throw new IllegalStateException(order.getSuccessfulPayment().isPresent()
                     ? "This order has already been paid."
@@ -62,16 +60,6 @@ public class PaymentService {
         }
         orderRepository.save(order);
         return payment;
-    }
-
-    public List<Payment> getPayments(User actor, String orderId) {
-        Authorization.requireLoggedIn(actor);
-        Order order = orderRepository.findById(orderId)
-                .orElseThrow(() -> new IllegalArgumentException("No order with this ID was found."));
-        if (!actor.isAdmin() && !order.getUserId().equals(actor.getId())) {
-            throw new SecurityException("This order does not belong to you.");
-        }
-        return order.getPayments();
     }
 
     /** Runs the rules in order and returns the first rejection reason, or null if all pass. */

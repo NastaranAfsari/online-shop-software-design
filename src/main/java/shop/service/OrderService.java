@@ -11,7 +11,7 @@ import shop.repository.OrderRepository;
 import java.util.List;
 
 /** Order placement, order queries, cancellation and admin order management (stories 20-22, 26, 27, 36). */
-public class OrderService implements PurchaseHistory {
+public class OrderService implements PurchaseHistory, OrderLookup {
     private final OrderRepository orderRepository;
     private final CartService cartService;
     private final OrderStockHandler stockHandler;
@@ -58,6 +58,7 @@ public class OrderService implements PurchaseHistory {
     }
 
     /** A customer sees only own orders; an admin sees any order. */
+    @Override
     public Order getOrderDetails(User actor, String orderId) {
         Authorization.requireLoggedIn(actor);
         Order order = findOrder(orderId);
@@ -93,15 +94,9 @@ public class OrderService implements PurchaseHistory {
      * PENDING or PAID orders. A paid order is refunded and its stock is returned.
      */
     public Order cancelOrder(User actor, String orderId) {
-        Authorization.requireLoggedIn(actor);
-        Order order = findOrder(orderId);
-        if (!actor.isAdmin()) {
-            if (!order.getUserId().equals(actor.getId())) {
-                throw new SecurityException("This order does not belong to you.");
-            }
-            if (order.getStatus() != OrderStatus.PENDING) {
-                throw new IllegalStateException("Only pending orders can be canceled by the customer.");
-            }
+        Order order = getOrderDetails(actor, orderId);
+        if (!actor.isAdmin() && order.getStatus() != OrderStatus.PENDING) {
+            throw new IllegalStateException("Only pending orders can be canceled by the customer.");
         }
         return cancelAndRestock(order, actor);
     }

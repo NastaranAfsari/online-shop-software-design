@@ -66,7 +66,8 @@ public class Main {
         OrderService orderService = new OrderService(orderRepository, cartService, inventoryService);
         List<PaymentVerificationRule> paymentRules = List.of(new GatewayApprovalRule(), new PaidAmountRule(),
                 new TransactionReferenceRule(), new StockAvailabilityRule(productService));
-        PaymentService paymentService = new PaymentService(orderRepository, gateway, paymentRules, inventoryService);
+        PaymentService paymentService = new PaymentService(orderRepository, orderService, gateway,
+                paymentRules, inventoryService);
         ReviewService reviewService = new ReviewService(productService, orderService, productRepository);
 
         seedData(authService, productService);
