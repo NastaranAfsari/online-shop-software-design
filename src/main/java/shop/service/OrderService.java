@@ -8,6 +8,7 @@ import shop.model.Product;
 import shop.model.User;
 import shop.repository.OrderRepository;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /** Order placement, order queries, cancellation and admin order management (stories 20-22, 26, 27, 36). */
@@ -76,6 +77,14 @@ public class OrderService implements PurchaseHistory, OrderLookup {
     public List<Order> getOrdersByStatus(User admin, OrderStatus status) {
         Authorization.requireAdmin(admin);
         return orderRepository.findByStatus(status);
+    }
+
+    /** The statuses an admin may choose next. PAID is not offered: only a confirmed payment can set it. */
+    public List<OrderStatus> getAllowedStatusChanges(User admin, String orderId) {
+        Authorization.requireAdmin(admin);
+        List<OrderStatus> allowed = new ArrayList<>(findOrder(orderId).getStatus().getAllowedNextStatuses());
+        allowed.remove(OrderStatus.PAID);
+        return allowed;
     }
 
     /** Admin status changes follow the life cycle. PAID can only be set by a confirmed payment. */
