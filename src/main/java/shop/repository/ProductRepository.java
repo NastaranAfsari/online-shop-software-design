@@ -16,7 +16,8 @@ import java.util.Optional;
 public interface ProductRepository {
     /**
      * Stores a new product or the changes of an existing one.
-     * Used by: add/edit/enable/disable product, change stock, pay order, cancel paid order.
+     * Used by: add/edit/enable/disable product, change stock, pay order, cancel paid order,
+     * rate product, comment on product.
      *
      * @param product the product to store (not null)
      * @return the stored product; after this call every search sees the new state
