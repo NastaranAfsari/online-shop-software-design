@@ -33,11 +33,12 @@ public class ProductService implements ProductLookup {
         return categoryRepository.save(category);
     }
 
-    public void setCategoryActive(User actor, String categoryId, boolean active) {
+    /** Disables an active category or enables an inactive one. */
+    public Category toggleCategoryActive(User actor, String categoryId) {
         Authorization.requireAdmin(actor);
         Category category = getCategoryById(categoryId);
-        category.setActive(active);
-        categoryRepository.save(category);
+        category.setActive(!category.isActive());
+        return categoryRepository.save(category);
     }
 
     /** Only active categories are shown to customers (story 13). */
@@ -99,31 +100,39 @@ public class ProductService implements ProductLookup {
     // ---------- admin ----------
 
     public Product createProduct(User actor, String title, String description, BigDecimal price,
-                                 int stock, String brand, Category category) {
+                                 int stock, String brand, String categoryId) {
         Authorization.requireAdmin(actor);
+        Category category = getCategoryById(categoryId);
         return productRepository.save(new Product(title, description, price, stock, brand, category));
     }
 
-    /** A null category keeps the current one. Validation happens before anything is changed. */
-    public Product updateProduct(User actor, String productId, String title, String description,
-                                 BigDecimal price, int stock, String brand, Category category) {
+    /** Null or blank arguments keep the current value. Validation happens before anything is changed. */
+    public Product updateProduct(User actor, String productId, String newTitle, String newDescription,
+                                 BigDecimal newPrice, Integer newStock, String newBrand) {
         Authorization.requireAdmin(actor);
         Product product = getProductById(productId);
+        String title = Validators.isBlank(newTitle) ? product.getTitle() : newTitle;
+        String description = Validators.isBlank(newDescription) ? product.getDescription() : newDescription;
+        BigDecimal price = newPrice == null ? product.getPrice() : newPrice;
+        int stock = newStock == null ? product.getStock() : newStock;
+        String brand = Validators.isBlank(newBrand) ? product.getBrand() : newBrand;
         if (stock < 0) {
             throw new IllegalArgumentException("The stock cannot be negative.");
         }
-        product.updateDetails(title, description, price, brand,
-                category != null ? category : product.getCategory());
+        product.updateDetails(title, description, price, brand, product.getCategory());
         product.adjustStockTo(stock, "Edited by admin", actor.getId());
         return productRepository.save(product);
     }
 
-    /** Deactivated products stay in the system (old orders keep their data) but cannot be bought. */
-    public void setProductActive(User actor, String productId, boolean active) {
+    /**
+     * Disables an active product or enables an inactive one.
+     * Deactivated products stay in the system (old orders keep their data) but cannot be bought.
+     */
+    public Product toggleProductActive(User actor, String productId) {
         Authorization.requireAdmin(actor);
         Product product = getProductById(productId);
-        product.setActive(active);
-        productRepository.save(product);
+        product.setActive(!product.isActive());
+        return productRepository.save(product);
     }
 
     public List<Product> getAllProductsForAdmin(User actor) {
