@@ -1,20 +1,25 @@
 package shop;
 
-import shop.cli.AdminMenu;
-import shop.cli.AuthMenu;
-import shop.cli.CartMenu;
-import shop.cli.ConsoleApp;
-import shop.cli.ConsoleIO;
-import shop.cli.ConsolePrinter;
-import shop.cli.OrderMenu;
-import shop.cli.ProductMenu;
-import shop.cli.ProfileMenu;
-import shop.model.Category;
+import shop.controller.AdminController;
+import shop.controller.AuthController;
+import shop.controller.CartController;
+import shop.controller.ConsoleApp;
+import shop.controller.ConsoleIO;
+import shop.controller.ConsolePrinter;
+import shop.controller.OrderController;
+import shop.controller.ProductController;
+import shop.controller.ProfileController;
 import shop.model.User;
+import shop.repository.CategoryRepository;
 import shop.repository.InMemoryCategoryRepository;
 import shop.repository.InMemoryOrderRepository;
+import shop.repository.InMemoryPasswordResetTokenRepository;
 import shop.repository.InMemoryProductRepository;
 import shop.repository.InMemoryUserRepository;
+import shop.repository.OrderRepository;
+import shop.repository.PasswordResetTokenRepository;
+import shop.repository.ProductRepository;
+import shop.repository.UserRepository;
 import shop.service.AuthService;
 import shop.service.CartService;
 import shop.service.GatewayApprovalRule;
@@ -37,30 +42,33 @@ import shop.service.UserSession;
 import java.math.BigDecimal;
 import java.util.List;
 
-/** Composition root: creates every object, wires the dependencies and starts the CLI. */
+/** Composition root: creates every object, wires the dependencies and starts the console application. */
 public class Main {
     public static void main(String[] args) {
         // Storage (in-memory)
-        InMemoryUserRepository userRepository = new InMemoryUserRepository();
-        InMemoryProductRepository productRepository = new InMemoryProductRepository();
-        InMemoryCategoryRepository categoryRepository = new InMemoryCategoryRepository();
-        InMemoryOrderRepository orderRepository = new InMemoryOrderRepository();
+        UserRepository userRepository = new InMemoryUserRepository();
+        ProductRepository productRepository = new InMemoryProductRepository();
+        CategoryRepository categoryRepository = new InMemoryCategoryRepository();
+        OrderRepository orderRepository = new InMemoryOrderRepository();
+        PasswordResetTokenRepository tokenRepository = new InMemoryPasswordResetTokenRepository();
 
         // Services
         SimulatedPaymentGateway gateway = new SimulatedPaymentGateway();
         UserSession session = new UserSession();
         PasswordHasher passwordHasher = new Pbkdf2PasswordHasher();
         AuthService authService = new AuthService(userRepository, passwordHasher, session);
-        PasswordRecoveryService recoveryService = new PasswordRecoveryService(userRepository, passwordHasher);
+        PasswordRecoveryService recoveryService =
+                new PasswordRecoveryService(userRepository, tokenRepository, passwordHasher);
         ProfileService profileService = new ProfileService(userRepository, session);
         ProductService productService = new ProductService(productRepository, categoryRepository);
-        InventoryService inventoryService = new InventoryService(productRepository);
-        CartService cartService = new CartService(productService);
+        InventoryService inventoryService = new InventoryService(productRepository, productService);
+        CartService cartService = new CartService(productService, userRepository);
         OrderService orderService = new OrderService(orderRepository, cartService, inventoryService);
         List<PaymentVerificationRule> paymentRules = List.of(new GatewayApprovalRule(), new PaidAmountRule(),
                 new TransactionReferenceRule(), new StockAvailabilityRule(productService));
-        PaymentService paymentService = new PaymentService(orderRepository, gateway, paymentRules, inventoryService);
-        ReviewService reviewService = new ReviewService(productService, orderService);
+        PaymentService paymentService = new PaymentService(orderRepository, orderService, gateway,
+                paymentRules, inventoryService);
+        ReviewService reviewService = new ReviewService(productService, orderService, productRepository);
 
         seedData(authService, productService);
 
@@ -68,12 +76,13 @@ public class Main {
         ConsoleIO io = new ConsoleIO();
         ConsolePrinter printer = new ConsolePrinter(io);
         ConsoleApp app = new ConsoleApp(io, session,
-                new AuthMenu(io, authService, recoveryService),
-                new ProfileMenu(io, printer, profileService, session),
-                new ProductMenu(io, printer, productService, reviewService, session),
-                new CartMenu(io, printer, cartService, session),
-                new OrderMenu(io, printer, session, cartService, orderService, paymentService, gateway),
-                new AdminMenu(io, printer, session, productService, inventoryService, orderService));
+                new AuthController(io, authService, recoveryService),
+                new ProfileController(io, printer, profileService, session),
+                new ProductController(io, printer, productService, reviewService, session),
+                new CartController(io, printer, cartService, session),
+                new OrderController(io, printer, session, cartService, profileService, orderService,
+                        paymentService, gateway),
+                new AdminController(io, printer, session, productService, inventoryService, orderService));
         System.out.println("Demo accounts -> admin: admin@shop.com / admin123 | customer: ali@shop.com / 123456");
         app.start();
     }
@@ -83,8 +92,8 @@ public class Main {
         User admin = authService.registerFirstAdmin("Admin User", "admin@shop.com", "09120000000", "admin123");
         authService.register("Ali Rezaei", "ali@shop.com", "09121111111", "123456");
 
-        Category electronics = productService.createCategory(admin, "Electronics", "Digital products");
-        Category home = productService.createCategory(admin, "Home", "Home appliances");
+        String electronics = productService.createCategory(admin, "Electronics", "Digital products").getId();
+        String home = productService.createCategory(admin, "Home", "Home appliances").getId();
 
         productService.createProduct(admin, "Laptop Pro", "16GB RAM, 512GB SSD", price("1500"), 5, "Apple", electronics);
         productService.createProduct(admin, "Laptop Air", "8GB RAM, 256GB SSD", price("900"), 8, "Apple", electronics);

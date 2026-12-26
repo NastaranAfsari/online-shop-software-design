@@ -1,4 +1,4 @@
-package shop.cli;
+package shop.controller;
 
 import shop.model.Address;
 import shop.model.Cart;

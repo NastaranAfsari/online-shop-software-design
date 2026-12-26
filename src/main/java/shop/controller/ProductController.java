@@ -1,4 +1,4 @@
-package shop.cli;
+package shop.controller;
 
 import shop.model.Category;
 import shop.model.Product;
@@ -12,14 +12,14 @@ import java.math.BigDecimal;
 import java.util.List;
 
 /** Product browsing, details, search, filter/sort and reviews (stories 8-14, 30-32). */
-public class ProductMenu {
+public class ProductController {
     private final ConsoleIO io;
     private final ConsolePrinter printer;
     private final ProductService productService;
     private final ReviewService reviewService;
     private final UserSession session;
 
-    public ProductMenu(ConsoleIO io, ConsolePrinter printer, ProductService productService,
+    public ProductController(ConsoleIO io, ConsolePrinter printer, ProductService productService,
                        ReviewService reviewService, UserSession session) {
         this.io = io;
         this.printer = printer;
@@ -114,20 +114,20 @@ public class ProductMenu {
     }
 
     public void showDetails() {
-        String productId = io.readLine("Enter Product ID: ");
+        String productId = io.readId("Enter Product ID: ");
         Product product = productService.getProductById(productId);
         printer.printProductDetails(product, reviewService.getComments(productId));
     }
 
     public void rate() {
-        String productId = io.readLine("Enter Product ID: ");
+        String productId = io.readId("Enter Product ID: ");
         int score = io.readInt("Your rating (1 to 5): ");
         reviewService.rateProduct(session.getCurrentUser(), productId, score);
         io.println("Rating saved.");
     }
 
     public void comment() {
-        String productId = io.readLine("Enter Product ID: ");
+        String productId = io.readId("Enter Product ID: ");
         String text = io.readLine("Your comment: ");
         reviewService.commentOnProduct(session.getCurrentUser(), productId, text);
         io.println("Comment saved.");
