@@ -5,6 +5,7 @@ import shop.model.OrderStatus;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * Access to orders. An order is stored together with its items and payment attempts.
@@ -61,4 +62,17 @@ public interface OrderRepository {
      * @throws DataAccessException if the search could not be completed
      */
     List<Order> findByStatus(OrderStatus status);
+
+    /**
+     * Tells whether the user has an order that contains the product and has one of the statuses.
+     * Which statuses count as "bought" is decided by the service.
+     * Used by: rate product, comment on product.
+     *
+     * @param userId    the id of the user
+     * @param productId the id of the product
+     * @param statuses  the accepted order statuses (not null)
+     * @return true if such an order exists, false if the search completed and there is none
+     * @throws DataAccessException if the search could not be completed
+     */
+    boolean existsByUserAndProduct(String userId, String productId, Set<OrderStatus> statuses);
 }

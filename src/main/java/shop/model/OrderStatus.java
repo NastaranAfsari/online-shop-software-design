@@ -30,6 +30,11 @@ public enum OrderStatus {
 
     /** True if the customer has really paid for the order (and it is not canceled). */
     public boolean isPaidState() {
-        return this == PAID || this == SHIPPED || this == DELIVERED;
+        return getPaidStates().contains(this);
+    }
+
+    /** The statuses of an order that the customer has really paid for. */
+    public static Set<OrderStatus> getPaidStates() {
+        return EnumSet.of(PAID, SHIPPED, DELIVERED);
     }
 }

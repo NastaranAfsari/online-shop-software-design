@@ -8,6 +8,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 /** Keeps the data in a map in memory. Reads and writes always complete, so DataAccessException never occurs here. */
@@ -38,5 +39,13 @@ public class InMemoryOrderRepository implements OrderRepository {
     @Override
     public List<Order> findByStatus(OrderStatus status) {
         return orders.values().stream().filter(o -> o.getStatus() == status).collect(Collectors.toList());
+    }
+
+    @Override
+    public boolean existsByUserAndProduct(String userId, String productId, Set<OrderStatus> statuses) {
+        return orders.values().stream()
+                .anyMatch(o -> o.getUserId().equals(userId)
+                        && statuses.contains(o.getStatus())
+                        && o.containsProduct(productId));
     }
 }
