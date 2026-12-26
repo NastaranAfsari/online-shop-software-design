@@ -10,6 +10,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+/** Keeps the data in a map in memory. Reads and writes always complete, so DataAccessException never occurs here. */
 public class InMemoryOrderRepository implements OrderRepository {
     private final Map<String, Order> orders = new LinkedHashMap<>();
 
@@ -27,11 +28,6 @@ public class InMemoryOrderRepository implements OrderRepository {
     @Override
     public List<Order> findAll() {
         return new ArrayList<>(orders.values());
-    }
-
-    @Override
-    public void deleteById(String id) {
-        orders.remove(id);
     }
 
     @Override

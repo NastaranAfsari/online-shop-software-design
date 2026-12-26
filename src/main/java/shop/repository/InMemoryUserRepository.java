@@ -1,14 +1,14 @@
 package shop.repository;
 
+import shop.model.Role;
 import shop.model.User;
 import shop.model.Validators;
 
-import java.util.ArrayList;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+/** Keeps the data in a map in memory. Reads and writes always complete, so DataAccessException never occurs here. */
 public class InMemoryUserRepository implements UserRepository {
     private final Map<String, User> users = new LinkedHashMap<>();
 
@@ -16,21 +16,6 @@ public class InMemoryUserRepository implements UserRepository {
     public User save(User user) {
         users.put(user.getId(), user);
         return user;
-    }
-
-    @Override
-    public Optional<User> findById(String id) {
-        return Optional.ofNullable(users.get(id));
-    }
-
-    @Override
-    public List<User> findAll() {
-        return new ArrayList<>(users.values());
-    }
-
-    @Override
-    public void deleteById(String id) {
-        users.remove(id);
     }
 
     /** Case-insensitive lookup (emails are stored normalized). */
@@ -50,5 +35,10 @@ public class InMemoryUserRepository implements UserRepository {
             return Optional.empty();
         }
         return users.values().stream().filter(u -> normalized.equals(u.getPhone())).findFirst();
+    }
+
+    @Override
+    public boolean existsByRole(Role role) {
+        return users.values().stream().anyMatch(u -> u.getRole() == role);
     }
 }

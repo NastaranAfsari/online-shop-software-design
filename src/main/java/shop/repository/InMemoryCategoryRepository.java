@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+/** Keeps the data in a map in memory. Reads and writes always complete, so DataAccessException never occurs here. */
 public class InMemoryCategoryRepository implements CategoryRepository {
     private final Map<String, Category> categories = new LinkedHashMap<>();
 
@@ -25,11 +26,6 @@ public class InMemoryCategoryRepository implements CategoryRepository {
     @Override
     public List<Category> findAll() {
         return new ArrayList<>(categories.values());
-    }
-
-    @Override
-    public void deleteById(String id) {
-        categories.remove(id);
     }
 
     @Override
