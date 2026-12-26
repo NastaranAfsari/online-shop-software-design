@@ -9,7 +9,6 @@ import shop.cli.ConsolePrinter;
 import shop.cli.OrderMenu;
 import shop.cli.ProductMenu;
 import shop.cli.ProfileMenu;
-import shop.model.Category;
 import shop.model.User;
 import shop.repository.CategoryRepository;
 import shop.repository.InMemoryCategoryRepository;
@@ -58,10 +57,11 @@ public class Main {
         UserSession session = new UserSession();
         PasswordHasher passwordHasher = new Pbkdf2PasswordHasher();
         AuthService authService = new AuthService(userRepository, passwordHasher, session);
-        PasswordRecoveryService recoveryService = new PasswordRecoveryService(userRepository, tokenRepository, passwordHasher);
+        PasswordRecoveryService recoveryService =
+                new PasswordRecoveryService(userRepository, tokenRepository, passwordHasher);
         ProfileService profileService = new ProfileService(userRepository, session);
         ProductService productService = new ProductService(productRepository, categoryRepository);
-        InventoryService inventoryService = new InventoryService(productRepository);
+        InventoryService inventoryService = new InventoryService(productRepository, productService);
         CartService cartService = new CartService(productService, userRepository);
         OrderService orderService = new OrderService(orderRepository, cartService, inventoryService);
         List<PaymentVerificationRule> paymentRules = List.of(new GatewayApprovalRule(), new PaidAmountRule(),
@@ -90,8 +90,8 @@ public class Main {
         User admin = authService.registerFirstAdmin("Admin User", "admin@shop.com", "09120000000", "admin123");
         authService.register("Ali Rezaei", "ali@shop.com", "09121111111", "123456");
 
-        Category electronics = productService.createCategory(admin, "Electronics", "Digital products");
-        Category home = productService.createCategory(admin, "Home", "Home appliances");
+        String electronics = productService.createCategory(admin, "Electronics", "Digital products").getId();
+        String home = productService.createCategory(admin, "Home", "Home appliances").getId();
 
         productService.createProduct(admin, "Laptop Pro", "16GB RAM, 512GB SSD", price("1500"), 5, "Apple", electronics);
         productService.createProduct(admin, "Laptop Air", "8GB RAM, 256GB SSD", price("900"), 8, "Apple", electronics);

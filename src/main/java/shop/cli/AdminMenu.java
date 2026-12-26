@@ -53,8 +53,7 @@ public class AdminMenu {
         }
         int index = io.chooseIndex("Select a category to enable/disable", categories.size());
         if (index >= 0) {
-            Category c = categories.get(index);
-            productService.setCategoryActive(admin(), c.getId(), !c.isActive());
+            Category c = productService.toggleCategoryActive(admin(), categories.get(index).getId());
             io.println("Category '" + c.getName() + "' is now " + (c.isActive() ? "ACTIVE" : "INACTIVE") + ".");
         }
     }
@@ -77,7 +76,8 @@ public class AdminMenu {
         String brand = io.readLine("Brand: ");
         BigDecimal price = io.readMoney("Price: ", "The price");
         int stock = io.readInt("Stock: ");
-        Product product = productService.createProduct(admin(), title, description, price, stock, brand, categories.get(index));
+        Product product = productService.createProduct(admin(), title, description, price, stock, brand,
+                categories.get(index).getId());
         io.println("Product added successfully with ID: " + product.getId());
     }
 
@@ -90,20 +90,13 @@ public class AdminMenu {
         BigDecimal price = io.readOptionalMoney("New price [" + product.getPrice() + "]: ", "The price");
         Integer stock = io.readOptionalInt("New stock [" + product.getStock() + "]: ");
         String brand = io.readLine("New brand [" + product.getBrand() + "]: ");
-        productService.updateProduct(admin(), productId,
-                title.isEmpty() ? product.getTitle() : title,
-                description.isEmpty() ? product.getDescription() : description,
-                price == null ? product.getPrice() : price,
-                stock == null ? product.getStock() : stock,
-                brand.isEmpty() ? product.getBrand() : brand,
-                null);
+        productService.updateProduct(admin(), productId, title, description, price, stock, brand);
         io.println("Product updated successfully!");
     }
 
     public void toggleProduct() {
         String productId = io.readLine("Enter Product ID to enable/disable: ");
-        Product product = productService.getProductById(productId);
-        productService.setProductActive(admin(), productId, !product.isActive());
+        Product product = productService.toggleProductActive(admin(), productId);
         io.println("Product '" + product.getTitle() + "' is now " + (product.isActive() ? "ACTIVE" : "INACTIVE") + ".");
     }
 
